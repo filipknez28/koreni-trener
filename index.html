@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Korenski trener</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --card:#131a2b; --card2:#1a2338; --line:#25304d;
+    --txt:#eef2ff; --dim:#8b96b8; --acc:#6c8cff; --acc2:#8f6cff; --ok:#3ddc84; --bad:#ff5d73;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#1b2544 0%,var(--bg) 60%);color:var(--txt);min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+  header{text-align:center;padding:18px 0 6px}
+  h1{font-size:2rem;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:.85rem;margin-top:4px}
+  .tabs{display:flex;gap:6px;margin:18px 0 14px}
+  .tab{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-weight:600;font-size:.8rem;cursor:pointer;text-align:center}
+  .tab.on{color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent}
+  .panel{display:none}
+  .panel.on{display:block}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mode{padding:16px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+  .mode b{display:block;font-size:.95rem}
+  .mode span{color:var(--dim);font-size:.75rem}
+  .diffs{display:flex;gap:8px;margin-top:14px}
+  .diff{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-weight:600;font-size:.75rem;cursor:pointer;text-align:center}
+  .diff.on{color:#fff;background:var(--card2);border-color:var(--acc)}
+  .best{color:var(--dim);font-size:.75rem;margin-top:8px;text-align:center}
+  button{font-family:inherit}
+  .gtop{display:flex;justify-content:space-between;font-size:.8rem;color:var(--dim);margin-bottom:10px}
+  .bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:22px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .25s}
+  .q{font-size:2.6rem;text-align:center;padding:26px 10px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+  .q small{display:block;font-size:.8rem;color:var(--dim);margin-top:8px;min-height:1em}
+  .ans{display:flex;gap:8px;margin-top:16px}
+  .ans input{flex:1;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:1.3rem;text-align:center;outline:none}
+  .ans input:focus{border-color:var(--acc)}
+  .go{padding:14px 22px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:1rem;font-weight:700;cursor:pointer}
+  .feed{height:34px;margin-top:14px;font-size:1.05rem;font-weight:700;text-align:center}
+  .feed.ok{color:var(--ok)} .feed.bad{color:var(--bad)}
+  .hint{color:var(--dim);font-size:.75rem;text-align:center;margin-top:8px}
+  .fcard{padding:44px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center;font-size:3rem;cursor:pointer;user-select:none}
+  .fcard small{display:block;font-size:1.3rem;color:var(--dim);margin-top:12px;visibility:hidden;font-weight:400}
+  .fcard.flip small{visibility:visible}
+  .fnav{display:flex;gap:8px;margin-top:14px}
+  .fnav button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-weight:600;cursor:pointer}
+  .endq{padding:30px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center}
+  .endq .big{font-size:2.6rem;font-weight:800}
+  .endq .note{color:var(--dim);font-size:.85rem;margin-top:8px}
+  .newbest{color:var(--ok);font-weight:700;margin-top:8px}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  .cell{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1rem}
+  .cell small{font-size:.6rem;color:var(--dim);font-weight:400}
+  .lv0{background:var(--card)}
+  .lv1{background:#1d3a2c;border-color:#2f7a52;color:#7df0ae}
+  .lv2{background:#16452f;border-color:#3ddc84;color:#3ddc84}
+  .lv3{background:#0e5c39;border-color:#3ddc84;color:#fff}
+  .clear{margin-top:16px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-size:.8rem;cursor:pointer}
+  .back{margin-top:20px;text-align:center;color:var(--dim);cursor:pointer;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Korenski trener</h1>
+    <div class="sub">koreni do 20 in √625 · kvadriranje · težavnosti</div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab on" data-p="home">Vaja</div>
+    <div class="tab" data-p="learn">Učenje</div>
+    <div class="tab" data-p="prog">Napredek</div>
+  </div>
+
+  <!-- HOME -->
+  <div class="panel on" id="home">
+    <div class="modes">
+      <div class="mode on" data-mode="root"><b>√ n → ?</b><span>koren, poišči število</span></div>
+      <div class="mode" data-mode="sq"><b>n → n²</b><span>kvadriranje</span></div>
+      <div class="mode" data-mode="inv"><b>n² → ?</b><span>obratno: koren iz kvadrata</span></div>
+      <div class="mode" data-mode="mix"><b>Mešano</b><span>vse vrste na kupu</span></div>
+    </div>
+    <div class="diffs">
+      <div class="diff on" data-diff="easy">Lahko · 10, brez časa</div>
+      <div class="diff" data-diff="mid">Srednje · 15, 20 s</div>
+      <div class="diff" data-diff="hard">Težko · 20, 8 s</div>
+    </div>
+    <div class="best" id="bestline"></div>
+    <div style="margin-top:18px"><button class="go" id="startBtn" style="width:100%">Začni</button></div>
+  </div>
+
+  <!-- LEARN -->
+  <div class="panel" id="learn">
+    <div class="fcard" id="fcard"><span id="fq">√144</span><small id="fa">12 (ker 12² = 144)</small></div>
+    <div class="fnav">
+      <button id="fprev">← prej</button><button id="fnext">nasl →</button>
+    </div>
+    <div class="hint" id="fhint">1 / 21 · tapni kartico za odgovor</div>
+  </div>
+
+  <!-- GAME -->
+  <div class="panel" id="game">
+    <div class="gtop"><span id="gcount">1/10</span><span id="gtime"></span><span id="gsc">0 točk · niz 0</span></div>
+    <div class="bar"><i id="gbar"></i></div>
+    <div class="q" id="gq">√144<small id="gsub"></small></div>
+    <div class="ans">
+      <input id="gin" type="number" inputmode="numeric" autocomplete="off">
+      <button class="go" id="gok">OK</button>
+    </div>
+    <div class="feed" id="gfeed"></div>
+    <div class="hint">Enter = potrdi</div>
+    <div class="back" id="gquit">← končaj prej</div>
+  </div>
+
+  <!-- END -->
+  <div class="panel" id="end">
+    <div class="endq">
+      <div id="endemoji" style="font-size:2.4rem">🏁</div>
+      <div class="big" id="endsc">8/10</div>
+      <div class="note" id="endnote"></div>
+      <div class="newbest" id="endbest"></div>
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="go" id="againBtn" style="flex:1">Še enkrat</button>
+        <button class="go" id="homeBtn" style="flex:1;background:var(--card2)">Domov</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="panel" id="prog">
+    <div class="grid" id="pgrid"></div>
+    <div class="hint" style="margin-top:14px">število = koren · manjša številka = kolikokrat pravilno: sivo 0 · zeleno od 1 · temneje več</div>
+    <button class="clear" id="resetBtn">Počisti napredek</button>
+  </div>
+</div>
+
+<script>
+const NUMS=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25];
+const SQ={}; NUMS.forEach(n=>SQ[n]=n*n);
+const DIFF={easy:{n:10,sec:0},mid:{n:15,sec:20},hard:{n:20,sec:8}};
+let mode='root', diff='easy';
+
+const $=id=>document.getElementById(id);
+const LS=k=>JSON.parse(localStorage.getItem('koreni_'+k)||'{}');
+const save=(k,v)=>localStorage.setItem('koreni_'+k,JSON.stringify(v));
+
+function show(p){['home','learn','game','end','prog'].forEach(x=>$(x).classList.toggle('on',x===p));}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); show(t.dataset.p); if(t.dataset.p==='prog')drawProg();
+});
+document.querySelectorAll('.mode').forEach(m=>m.onclick=()=>{
+  document.querySelectorAll('.mode').forEach(x=>x.classList.remove('on'));
+  m.classList.add('on'); mode=m.dataset.mode; bestLine();
+});
+document.querySelectorAll('.diff').forEach(d=>d.onclick=()=>{
+  document.querySelectorAll('.diff').forEach(x=>x.classList.remove('on'));
+  d.classList.add('on'); diff=d.dataset.diff; bestLine();
+});
+function bestLine(){
+  const b=LS('best')[mode+'_'+diff];
+  $('bestline').textContent=b?('najboljši rezultat: '+b.correct+'/'+b.total):'v tej kombinaciji še ni rezultata';
+}
+
+/* LEARN */
+let fi=0;
+function fshow(){
+  const k=NUMS[fi];
+  $('fq').textContent='√'+SQ[k];
+  $('fa').textContent=k+' (ker '+k+'² = '+SQ[k]+')';
+  $('fcard').classList.remove('flip');
+  $('fhint').textContent=(fi+1)+' / '+NUMS.length+' · tapni kartico za odgovor';
+}
+$('fcard').onclick=()=>$('fcard').classList.toggle('flip');
+$('fnext').onclick=()=>{fi=(fi+1)%NUMS.length;fshow();};
+$('fprev').onclick=()=>{fi=(fi-1+NUMS.length)%NUMS.length;fshow();};
+
+/* GAME */
+let qs=[],qi=0,score=0,streak=0,timer=null;
+const pick=()=>NUMS[Math.floor(Math.random()*NUMS.length)];
+function mkQ(kind){
+  const k=pick();
+  if(kind==='root')return{k:k,q:'√'+SQ[k],a:k};
+  if(kind==='sq')return{k:k,q:k+'²',a:SQ[k]};
+  return{k:k,q:String(SQ[k]),a:k,sub:'koren iz tega'};
+}
+function buildQs(){
+  const kinds=mode==='mix'?['root','sq','inv']:[mode];
+  qs=[];const seen=new Set();
+  while(qs.length<DIFF[diff].n){
+    const q=mkQ(kinds[Math.floor(Math.random()*kinds.length)]);
+    if(seen.has(q.q))continue;seen.add(q.q);qs.push(q);
+  }
+}
+function start(){buildQs();qi=0;score=0;streak=0;show('game');next();}
+function next(){
+  if(qi>=DIFF[diff].n)return end();
+  const q=qs[qi];
+  $('gcount').textContent=(qi+1)+'/'+DIFF[diff].n;
+  $('gsc').textContent=score+' točk · niz '+streak;
+  $('gbar').style.width=(qi/DIFF[diff].n*100)+'%';
+  $('gq').firstChild.textContent=q.q;
+  $('gsub').textContent=q.sub||'';
+  $('gin').value='';$('gfeed').textContent='';$('gfeed').className='feed';
+  $('gin').focus();
+  clearInterval(timer);
+  const sec=DIFF[diff].sec;
+  if(sec>0){
+    let left=sec;$('gtime').textContent=left+' s';
+    timer=setInterval(()=>{left--;$('gtime').textContent=left+' s';
+      if(left<=0){clearInterval(timer);judge(null);}},1000);
+  }else $('gtime').textContent='';
+}
+function judge(v){
+  if(v===undefined||v===null)v=parseInt($('gin').value,10);
+  clearInterval(timer);
+  const q=qs[qi],ok=v===q.a;
+  const p=LS('prog');p[q.k]=p[q.k]||{c:0,w:0};
+  if(ok){
+    score++;streak++;p[q.k].c++;
+    $('gfeed').textContent='prav'+(streak>=3?' · '+streak+' zapored':'');
+    $('gfeed').className='feed ok';
+  }else{
+    streak=0;p[q.k].w++;
+    $('gfeed').textContent=q.q+' = '+q.a;
+    $('gfeed').className='feed bad';
+  }
+  save('prog',p);
+  qi++;setTimeout(next,ok?450:1200);
+}
+$('gok').onclick=()=>judge();
+$('gin').addEventListener('keydown',e=>{if(e.key==='Enter')judge();});
+$('gquit').onclick=()=>{clearInterval(timer);show('home');};
+$('startBtn').onclick=start;
+$('againBtn').onclick=start;
+$('homeBtn').onclick=()=>show('home');
+function end(){
+  clearInterval(timer);
+  const total=DIFF[diff].n;
+  $('endsc').textContent=score+'/'+total;
+  $('endemoji').textContent=score===total?'🏆':score>=total*0.8?'🎉':'💪';
+  $('endnote').textContent=score===total?'vse pravilno!':score>=total*0.8?'skoraj vse pravilno':'še vajo, bo šlo';
+  const b=LS('best'),key=mode+'_'+diff;
+  if(!b[key]||score>b[key].correct){b[key]={correct:score,total};save('best',b);$('endbest').textContent='nov rekord!';}
+  else $('endbest').textContent='';
+  show('end');
+}
+
+/* PROGRESS */
+function drawProg(){
+  const p=LS('prog');const g=$('pgrid');g.innerHTML='';
+  NUMS.forEach(k=>{
+    const st=p[k]||{c:0,w:0};
+    const lv=st.c>=15?3:st.c>=5?2:st.c>=1?1:0;
+    const d=document.createElement('div');d.className='cell lv'+lv;
+    d.innerHTML=k+'<small>'+st.c+'×</small>';
+    g.appendChild(d);
+  });
+}
+$('resetBtn').onclick=()=>{
+  if(confirm('Počistiti celoten napredek?')){localStorage.removeItem('koreni_prog');drawProg();}
+};
+
+fshow();bestLine();
+</script>
+</body>
+</html>
